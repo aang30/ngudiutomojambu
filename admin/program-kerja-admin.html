@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola Program Kerja | Admin Ngudi Utomo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+    <script>
+      if (sessionStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "../login.html";
+      }
+    </script>
+    <style>
+      .admin-body {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f7f6;
+      }
+      .main-content {
+        margin-left: 260px;
+        padding: 40px;
+        width: 100%;
+        transition: 0.3s;
+      }
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+      .btn-save {
+        background: #8b0000;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+      }
+      .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+      }
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+      }
+      .badge-rutin {
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+      }
+      .badge-tahunan {
+        background: #fff3e0;
+        color: #ef6c00;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+      }
+      @media (max-width: 992px) {
+        .main-content {
+          margin-left: 0;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body class="admin-body">
+    <div class="main-content">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 30px;
+        "
+      >
+        <h2>Kelola <span>Program Kerja</span></h2>
+        <a
+          href="admin.html"
+          style="text-decoration: none; color: #8b0000; font-weight: bold"
+          ><i class="fas fa-arrow-left"></i> Kembali</a
+        >
+      </div>
+
+      <div class="card">
+        <h3 id="form-title">Tambah Program Kerja</h3>
+        <form id="prokerForm" style="margin-top: 20px">
+          <input type="hidden" id="edit-id" />
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+              gap: 20px;
+            "
+          >
+            <div class="form-group">
+              <label>Nama Program</label>
+              <input type="text" id="title" required />
+            </div>
+            <div class="form-group">
+              <label>Kategori</label>
+              <select id="category">
+                <option value="rutin">Rutin & Bulanan</option>
+                <option value="tahunan">Jangka Pendek & Tahunan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Waktu</label>
+              <input
+                type="text"
+                id="time"
+                placeholder="Contoh: Setiap Sabtu Pon"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Deskripsi</label>
+            <textarea id="desc" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn-save" id="btn-submit">
+            Simpan Program
+          </button>
+        </form>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Program</th>
+              <th>Kategori</th>
+              <th>Waktu</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="proker-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      let prokerData = JSON.parse(localStorage.getItem("prokerList")) || [];
+
+      function renderTable() {
+        const list = document.getElementById("proker-list");
+        list.innerHTML = "";
+        prokerData.forEach((item) => {
+          list.innerHTML += `
+                    <tr>
+                        <td><strong>${item.title}</strong></td>
+                        <td><span class="${item.category === "rutin" ? "badge-rutin" : "badge-tahunan"}">${item.category}</span></td>
+                        <td>${item.time}</td>
+                        <td>
+                            <button onclick="editProker(${item.id})" style="color:blue; border:none; background:none; cursor:pointer;"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteProker(${item.id})" style="color:red; border:none; background:none; cursor:pointer; margin-left:10px;"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+        });
+        localStorage.setItem("prokerList", JSON.stringify(prokerData));
+      }
+
+      document.getElementById("prokerForm").onsubmit = function (e) {
+        e.preventDefault();
+        const id = document.getElementById("edit-id").value;
+        const title = document.getElementById("title").value;
+        const category = document.getElementById("category").value;
+        const time = document.getElementById("time").value;
+        const desc = document.getElementById("desc").value;
+
+        if (id) {
+          prokerData = prokerData.map((p) =>
+            p.id == id ? { id: Number(id), title, category, time, desc } : p,
+          );
+        } else {
+          prokerData.push({ id: Date.now(), title, category, time, desc });
+        }
+        this.reset();
+        document.getElementById("edit-id").value = "";
+        renderTable();
+        alert("Berhasil disimpan!");
+      };
+
+      window.editProker = function (id) {
+        const p = prokerData.find((i) => i.id === id);
+        document.getElementById("edit-id").value = p.id;
+        document.getElementById("title").value = p.title;
+        document.getElementById("category").value = p.category;
+        document.getElementById("time").value = p.time;
+        document.getElementById("desc").value = p.desc;
+        window.scrollTo(0, 0);
+      };
+
+      window.deleteProker = function (id) {
+        if (confirm("Hapus program ini?")) {
+          prokerData = prokerData.filter((p) => p.id !== id);
+          renderTable();
+        }
+      };
+      renderTable();
+    </script>
+  </body>
+</html>

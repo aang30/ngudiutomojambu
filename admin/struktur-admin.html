@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Struktur | Ngudi Utomo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+    <script>
+      if (sessionStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "../login.html";
+      }
+    </script>
+    <style>
+      .admin-body {
+        display: flex;
+        min-height: 100vh;
+        background: #f0f2f5;
+        font-family: "Poppins", sans-serif;
+      }
+      .main-content {
+        margin-left: 260px;
+        padding: 30px;
+        width: 100%;
+      }
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      .btn-save {
+        background: #8b0000;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+      }
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+      }
+      .img-preview {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #eee;
+      }
+      @media (max-width: 768px) {
+        .main-content {
+          margin-left: 0;
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body class="admin-body">
+    <div class="main-content">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 20px;
+        "
+      >
+        <h2>Kelola Struktur</h2>
+        <a
+          href="admin.html"
+          style="color: #8b0000; font-weight: bold; text-decoration: none"
+          >← Kembali</a
+        >
+      </div>
+
+      <div class="card">
+        <form id="memberForm">
+          <input type="hidden" id="edit-id" />
+          <div class="form-group">
+            <label>Nama</label><input type="text" id="name" required />
+          </div>
+          <div class="form-group">
+            <label>Jabatan</label><input type="text" id="role" required />
+          </div>
+          <div class="form-group">
+            <label>Foto</label><input type="file" id="photo" accept="image/*" />
+          </div>
+          <button type="submit" class="btn-save" id="btn-submit">
+            Simpan Pengurus
+          </button>
+        </form>
+      </div>
+
+      <div class="card" style="overflow-x: auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Nama</th>
+              <th>Jabatan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="member-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      let members = JSON.parse(localStorage.getItem("orgStructure")) || [];
+
+      function render() {
+        const list = document.getElementById("member-list");
+        list.innerHTML = "";
+        members.forEach((m, index) => {
+          list.innerHTML += `<tr>
+                    <td><img src="${m.photo || "https://via.placeholder.com/50"}" class="img-preview"></td>
+                    <td>${m.name}</td>
+                    <td>${m.role}</td>
+                    <td>
+                        <button onclick="edit(${m.id})" style="color:blue; background:none; border:none; cursor:pointer;">Edit</button> | 
+                        <button onclick="hapus(${m.id})" style="color:red; background:none; border:none; cursor:pointer;">Hapus</button>
+                    </td>
+                </tr>`;
+        });
+        localStorage.setItem("orgStructure", JSON.stringify(members));
+      }
+
+      // Fungsi kompres foto agar tidak bikin error simpan
+      async function compressImage(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const MAX_WIDTH = 400; // Ukuran foto dikecilkan ke 400px agar ringan
+              const scaleSize = MAX_WIDTH / img.width;
+              canvas.width = MAX_WIDTH;
+              canvas.height = img.height * scaleSize;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.7)); // Kualitas 70%
+            };
+          };
+        });
+      }
+
+      document.getElementById("memberForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("edit-id").value;
+        const name = document.getElementById("name").value;
+        const role = document.getElementById("role").value;
+        const photoFile = document.getElementById("photo").files[0];
+
+        let photoBase64 = "";
+        if (photoFile) {
+          photoBase64 = await compressImage(photoFile);
+        } else if (id) {
+          const old = members.find((m) => m.id == id);
+          photoBase64 = old ? old.photo : "";
+        }
+
+        if (id) {
+          members = members.map((m) =>
+            m.id == id ? { id: Number(id), name, role, photo: photoBase64 } : m,
+          );
+        } else {
+          members.push({ id: Date.now(), name, role, photo: photoBase64 });
+        }
+
+        document.getElementById("memberForm").reset();
+        document.getElementById("edit-id").value = "";
+        render();
+        alert("Berhasil disimpan!");
+      };
+
+      window.hapus = (id) => {
+        if (confirm("Hapus data ini?")) {
+          members = members.filter((m) => m.id !== id);
+          render();
+        }
+      };
+
+      window.edit = (id) => {
+        const m = members.find((m) => m.id === id);
+        document.getElementById("edit-id").value = m.id;
+        document.getElementById("name").value = m.name;
+        document.getElementById("role").value = m.role;
+        window.scrollTo(0, 0);
+      };
+
+      render();
+    </script>
+  </body>
+</html>

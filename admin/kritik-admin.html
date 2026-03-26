@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Admin | Kritik & Saran</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        background-color: #f4f7f6;
+        padding-top: 100px;
+      }
+
+      /* --- NAVBAR ADMIN --- */
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 75px;
+        background: #333; /* Warna gelap khusus admin */
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        z-index: 10000;
+        display: flex;
+        justify-content: center;
+      }
+
+      .navbar-container {
+        width: 84%;
+        max-width: 1200px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .admin-logo {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+      }
+
+      .admin-logo span {
+        color: #ff4d4d;
+      }
+
+      .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 15px;
+        align-items: center;
+      }
+
+      /* Tombol Navigasi */
+      .btn-nav {
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding: 8px 15px;
+        border-radius: 5px;
+        transition: 0.3s;
+      }
+
+      .btn-back-user {
+        color: #bbb;
+        border: 1px solid #555;
+      }
+
+      .btn-back-user:hover {
+        color: #fff;
+        border-color: #fff;
+      }
+
+      .btn-dashboard {
+        background: #8b0000;
+        color: #fff;
+      }
+
+      .btn-dashboard:hover {
+        background: #a00000;
+      }
+
+      /* --- KONTEN TABEL --- */
+      .admin-content {
+        width: 84%;
+        max-width: 1200px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+      }
+
+      .header-table {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #f4f7f6;
+        padding-bottom: 15px;
+      }
+
+      h2 {
+        color: #333;
+        font-size: 1.5rem;
+      }
+      h2 span {
+        color: #8b0000;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        background: #f8f9fa;
+        color: #333;
+        text-align: left;
+        padding: 15px;
+        font-size: 0.9rem;
+        border-bottom: 2px solid #eee;
+      }
+
+      td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        font-size: 0.85rem;
+        color: #555;
+        vertical-align: top;
+      }
+
+      .btn-delete {
+        background: #ff4d4d;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.75rem;
+        transition: 0.3s;
+      }
+
+      .btn-delete:hover {
+        background: #cc0000;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #aaa;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="navbar-container">
+        <a href="#" class="admin-logo">ADMIN <span>PANEL</span></a>
+        <div class="nav-links">
+          <a href="../index.html" class="btn-nav btn-back-user"
+            ><i class="fas fa-external-link-alt"></i> Ke Halaman User</a
+          >
+          <a href="admin.html" class="btn-nav btn-dashboard"
+            ><i class="fas fa-th-large"></i> Dashboard Admin</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <div class="admin-content">
+      <div class="header-table">
+        <h2>Daftar <span>Kritik & Saran</span></h2>
+        <button
+          onclick="hapusSemua()"
+          style="
+            background: none;
+            border: none;
+            color: #8b0000;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+          "
+        >
+          Hapus Semua
+        </button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th width="15%">Tanggal</th>
+            <th width="20%">Pengirim</th>
+            <th width="20%">Kontak</th>
+            <th width="35%">Isi Pesan</th>
+            <th width="10%">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="listKritik"></tbody>
+      </table>
+
+      <div id="noData" class="empty-state">
+        <i
+          class="fas fa-inbox"
+          style="font-size: 3rem; margin-bottom: 15px"
+        ></i>
+        <p>Belum ada kritik atau saran yang masuk.</p>
+      </div>
+    </div>
+
+    <script>
+      function tampilkanKritik() {
+        const container = document.getElementById("listKritik");
+        const noData = document.getElementById("noData");
+
+        // Ambil data dari localStorage (Kunci: kritikList)
+        const dataStorage =
+          JSON.parse(localStorage.getItem("kritikList")) || [];
+
+        if (dataStorage.length === 0) {
+          container.innerHTML = "";
+          noData.style.display = "block";
+          return;
+        }
+
+        noData.style.display = "none";
+        // Urutkan dari yang terbaru (paling atas)
+        const html = dataStorage
+          .reverse()
+          .map(
+            (item, index) => `
+                <tr>
+                    <td>${item.tanggal}</td>
+                    <td><strong>${item.nama}</strong></td>
+                    <td>${item.kontak}</td>
+                    <td>${item.pesan}</td>
+                    <td>
+                        <button class="btn-delete" onclick="hapusSatu(${dataStorage.length - 1 - index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `,
+          )
+          .join("");
+
+        container.innerHTML = html;
+      }
+
+      function hapusSatu(index) {
+        if (confirm("Hapus pesan ini?")) {
+          let dataStorage =
+            JSON.parse(localStorage.getItem("kritikList")) || [];
+          dataStorage.splice(index, 1);
+          localStorage.setItem("kritikList", JSON.stringify(dataStorage));
+          tampilkanKritik();
+        }
+      }
+
+      function hapusSemua() {
+        if (confirm("PENTING: Hapus semua daftar kritik?")) {
+          localStorage.removeItem("kritikList");
+          tampilkanKritik();
+        }
+      }
+
+      // Jalankan saat halaman dibuka
+      window.onload = tampilkanKritik;
+    </script>
+  </body>
+</html>

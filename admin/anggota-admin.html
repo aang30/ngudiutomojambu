@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola Anggota | Admin Ngudi Utomo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+
+    <script>
+      // Proteksi Login
+      if (sessionStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "../login.html";
+      }
+    </script>
+
+    <style>
+      .admin-body {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f7f6;
+      }
+      .main-content {
+        margin-left: 260px;
+        padding: 40px;
+        width: 100%;
+        transition: 0.3s;
+      }
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+
+      .btn-save {
+        background: #8b0000;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      /* Table Style */
+      .table-container {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+      }
+      .img-table {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .btn-edit {
+        color: #1976d2;
+        border: none;
+        background: none;
+        cursor: pointer;
+        margin-right: 10px;
+      }
+      .btn-delete {
+        color: #ff4d4d;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+
+      @media (max-width: 992px) {
+        .main-content {
+          margin-left: 0;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body class="admin-body">
+    <div class="main-content">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 30px;
+        "
+      >
+        <h2>Kelola <span>Anggota & Pengurus</span></h2>
+        <a
+          href="admin.html"
+          style="text-decoration: none; color: #8b0000; font-weight: bold"
+          ><i class="fas fa-arrow-left"></i> Kembali</a
+        >
+      </div>
+
+      <div class="card">
+        <h3 id="form-title">Tambah Anggota Baru</h3>
+        <form id="anggotaForm" style="margin-top: 20px">
+          <input type="hidden" id="edit-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nama Lengkap</label>
+              <input
+                type="text"
+                id="nama"
+                placeholder="Contoh: Budi Santoso"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Jabatan</label>
+              <input
+                type="text"
+                id="jabatan"
+                placeholder="Contoh: Ketua / Anggota"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Divisi / Bidang</label>
+              <select id="divisi">
+                <option value="Inti">Pengurus Inti</option>
+                <option value="Anggota">Anggota</option>
+                <option value="Humas">Humas</option>
+                <option value="Olahraga">Olahraga & Seni</option>
+                <option value="Agama">Kerohanian</option>
+                <option value="Wirausaha">Kewirausahaan (UMKM)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Foto Profil</label>
+              <input type="file" id="foto" accept="image/*" />
+            </div>
+          </div>
+          <button type="submit" class="btn-save" id="btn-submit">
+            Simpan Anggota
+          </button>
+        </form>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Nama</th>
+              <th>Jabatan</th>
+              <th>Divisi</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="anggota-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      let anggotaData = JSON.parse(localStorage.getItem("anggotaList")) || [];
+
+      // Fungsi Kompres Gambar
+      async function compressImage(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const MAX_WIDTH = 300;
+              const scaleSize = MAX_WIDTH / img.width;
+              canvas.width = MAX_WIDTH;
+              canvas.height = img.height * scaleSize;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.7));
+            };
+          };
+        });
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById("anggota-list");
+        tbody.innerHTML = "";
+
+        anggotaData.forEach((item) => {
+          tbody.innerHTML += `
+                    <tr>
+                        <td><img src="${item.foto || "https://via.placeholder.com/50"}" class="img-table"></td>
+                        <td><strong>${item.nama}</strong></td>
+                        <td>${item.jabatan}</td>
+                        <td>${item.divisi}</td>
+                        <td>
+                            <button onclick="editAnggota(${item.id})" class="btn-edit"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteAnggota(${item.id})" class="btn-delete"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+        });
+        localStorage.setItem("anggotaList", JSON.stringify(anggotaData));
+      }
+
+      document.getElementById("anggotaForm").onsubmit = async function (e) {
+        e.preventDefault();
+        const id = document.getElementById("edit-id").value;
+        const nama = document.getElementById("nama").value;
+        const jabatan = document.getElementById("jabatan").value;
+        const divisi = document.getElementById("divisi").value;
+        const fotoFile = document.getElementById("foto").files[0];
+
+        let fotoBase64 = "";
+        if (fotoFile) {
+          fotoBase64 = await compressImage(fotoFile);
+        } else if (id) {
+          const existing = anggotaData.find((a) => a.id == id);
+          fotoBase64 = existing ? existing.foto : "";
+        }
+
+        if (id) {
+          anggotaData = anggotaData.map((a) =>
+            a.id == id
+              ? { id: Number(id), nama, jabatan, divisi, foto: fotoBase64 }
+              : a,
+          );
+        } else {
+          anggotaData.push({
+            id: Date.now(),
+            nama,
+            jabatan,
+            divisi,
+            foto: fotoBase64,
+          });
+        }
+
+        this.reset();
+        document.getElementById("edit-id").value = "";
+        document.getElementById("form-title").innerText = "Tambah Anggota Baru";
+        renderTable();
+        alert("Berhasil disimpan!");
+      };
+
+      window.editAnggota = function (id) {
+        const a = anggotaData.find((item) => item.id === id);
+        document.getElementById("edit-id").value = a.id;
+        document.getElementById("nama").value = a.nama;
+        document.getElementById("jabatan").value = a.jabatan;
+        document.getElementById("divisi").value = a.divisi;
+        document.getElementById("form-title").innerText = "Edit Data Anggota";
+        window.scrollTo(0, 0);
+      };
+
+      window.deleteAnggota = function (id) {
+        if (confirm("Hapus anggota ini?")) {
+          anggotaData = anggotaData.filter((a) => a.id !== id);
+          renderTable();
+        }
+      };
+
+      renderTable();
+    </script>
+  </body>
+</html>

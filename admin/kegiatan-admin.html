@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola Kegiatan | Admin Ngudi Utomo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+
+    <script>
+      if (sessionStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "../login.html";
+      }
+    </script>
+
+    <style>
+      .admin-body {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f7f6;
+      }
+      .main-content {
+        margin-left: 260px;
+        padding: 40px;
+        width: 100%;
+        transition: 0.3s;
+      }
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+      .btn-save {
+        background: #8b0000;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+      }
+
+      .gallery-admin {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .kegiatan-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+      .kegiatan-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+      }
+      .kegiatan-info {
+        padding: 15px;
+      }
+      .kegiatan-info h4 {
+        margin-bottom: 5px;
+        color: #333;
+      }
+      .kegiatan-info p {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 10px;
+      }
+      .action-btns {
+        display: flex;
+        gap: 10px;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+      }
+      .btn-del {
+        color: #ff4d4d;
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-size: 0.9rem;
+      }
+      .btn-edit {
+        color: #1976d2;
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 992px) {
+        .main-content {
+          margin-left: 0;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body class="admin-body">
+    <div class="main-content">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 30px;
+        "
+      >
+        <h2>Kelola <span>Galeri Kegiatan</span></h2>
+        <a
+          href="admin.html"
+          style="text-decoration: none; color: #8b0000; font-weight: bold"
+          ><i class="fas fa-arrow-left"></i> Kembali</a
+        >
+      </div>
+
+      <div class="card">
+        <h3 id="form-title">Tambah Kegiatan Baru</h3>
+        <form id="kegiatanForm" style="margin-top: 20px">
+          <input type="hidden" id="edit-id" />
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+              gap: 20px;
+            "
+          >
+            <div class="form-group">
+              <label>Nama Kegiatan</label>
+              <input
+                type="text"
+                id="title"
+                placeholder="Contoh: Kerja Bakti Lingkungan"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Tanggal / Waktu</label>
+              <input
+                type="text"
+                id="date"
+                placeholder="Contoh: 17 Agustus 2025"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Foto Kegiatan</label>
+              <input type="file" id="photo" accept="image/*" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Keterangan Singkat</label>
+            <textarea
+              id="desc"
+              rows="2"
+              placeholder="Jelaskan sedikit tentang kegiatan ini..."
+            ></textarea>
+          </div>
+          <button type="submit" class="btn-save" id="btn-submit">
+            Simpan ke Galeri
+          </button>
+        </form>
+      </div>
+
+      <h3>Daftar Kegiatan Terupload</h3>
+      <div id="gallery-list" class="gallery-admin"></div>
+    </div>
+
+    <script>
+      let kegiatanData = JSON.parse(localStorage.getItem("kegiatanList")) || [];
+
+      // Fungsi Kompres Gambar (Agar Memori Gak Penuh)
+      async function compressImage(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const MAX_WIDTH = 600;
+              const scaleSize = MAX_WIDTH / img.width;
+              canvas.width = MAX_WIDTH;
+              canvas.height = img.height * scaleSize;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.7));
+            };
+          };
+        });
+      }
+
+      function renderGallery() {
+        const list = document.getElementById("gallery-list");
+        list.innerHTML = "";
+        kegiatanData.forEach((item) => {
+          list.innerHTML += `
+                    <div class="kegiatan-card">
+                        <img src="${item.photo || "https://via.placeholder.com/300x180"}" alt="Foto">
+                        <div class="kegiatan-info">
+                            <h4>${item.title}</h4>
+                            <small><i class="fas fa-calendar-alt"></i> ${item.date}</small>
+                            <p>${item.desc}</p>
+                            <div class="action-btns">
+                                <button onclick="editKegiatan(${item.id})" class="btn-edit"><i class="fas fa-edit"></i> Edit</button>
+                                <button onclick="deleteKegiatan(${item.id})" class="btn-del"><i class="fas fa-trash"></i> Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        });
+        localStorage.setItem("kegiatanList", JSON.stringify(kegiatanData));
+      }
+
+      document.getElementById("kegiatanForm").onsubmit = async function (e) {
+        e.preventDefault();
+        const id = document.getElementById("edit-id").value;
+        const title = document.getElementById("title").value;
+        const date = document.getElementById("date").value;
+        const desc = document.getElementById("desc").value;
+        const photoFile = document.getElementById("photo").files[0];
+
+        let photoBase64 = "";
+        if (photoFile) {
+          photoBase64 = await compressImage(photoFile);
+        } else if (id) {
+          const existing = kegiatanData.find((k) => k.id == id);
+          photoBase64 = existing ? existing.photo : "";
+        }
+
+        if (id) {
+          kegiatanData = kegiatanData.map((k) =>
+            k.id == id
+              ? { id: Number(id), title, date, desc, photo: photoBase64 }
+              : k,
+          );
+        } else {
+          kegiatanData.push({
+            id: Date.now(),
+            title,
+            date,
+            desc,
+            photo: photoBase64,
+          });
+        }
+
+        this.reset();
+        document.getElementById("edit-id").value = "";
+        document.getElementById("form-title").innerText =
+          "Tambah Kegiatan Baru";
+        renderGallery();
+        alert("Kegiatan berhasil disimpan!");
+      };
+
+      window.editKegiatan = function (id) {
+        const k = kegiatanData.find((item) => item.id === id);
+        document.getElementById("edit-id").value = k.id;
+        document.getElementById("title").value = k.title;
+        document.getElementById("date").value = k.date;
+        document.getElementById("desc").value = k.desc;
+        document.getElementById("form-title").innerText = "Edit Kegiatan";
+        window.scrollTo(0, 0);
+      };
+
+      window.deleteKegiatan = function (id) {
+        if (confirm("Hapus kegiatan ini dari galeri?")) {
+          kegiatanData = kegiatanData.filter((k) => k.id !== id);
+          renderGallery();
+        }
+      };
+
+      renderGallery();
+    </script>
+  </body>
+</html>

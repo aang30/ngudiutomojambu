@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Admin | Ngudi Utomo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+
+    <script>
+      // PROTEKSI HALAMAN
+      if (sessionStorage.getItem("isLoggedIn") !== "true") {
+        alert("Akses ditolak! Silahkan login terlebih dahulu.");
+        window.location.href = "../login.html";
+      }
+
+      // FUNGSI LOGOUT
+      function logout() {
+        if (confirm("Apakah Anda yakin ingin keluar?")) {
+          sessionStorage.removeItem("isLoggedIn");
+          window.location.href = "../index.html";
+        }
+      }
+    </script>
+
+    <style>
+      :root {
+        --merah-admin: #8b0000;
+        --emas-admin: #d4af37;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .admin-body {
+        display: flex;
+        min-height: 100vh;
+        background: #f0f2f5;
+      }
+
+      /* Sidebar - Diperbaiki agar menu rapat ke atas */
+      .sidebar {
+        width: 260px;
+        background: var(--merah-admin);
+        color: white;
+        position: fixed;
+        height: 100vh;
+        display: flex;
+        flex-direction: column; /* Menu mengalir vertikal */
+        z-index: 1000;
+      }
+
+      .sidebar-header {
+        padding: 30px 25px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .sidebar-header h3 span {
+        color: var(--emas-admin);
+      }
+
+      /* Container Menu Utama */
+      .sidebar-menu-container {
+        flex: 1; /* Mengisi ruang tengah */
+        padding-top: 20px;
+      }
+
+      .sidebar-menu {
+        list-style: none;
+      }
+
+      .sidebar-menu li {
+        padding: 2px 15px;
+      }
+
+      .sidebar-menu li a {
+        color: white;
+        text-decoration: none;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border-radius: 10px;
+        transition: 0.3s;
+        font-size: 0.95rem;
+      }
+
+      .sidebar-menu li a:hover,
+      .sidebar-menu li a.active {
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--emas-admin);
+      }
+
+      .sidebar-menu li a i {
+        width: 20px;
+        text-align: center;
+      }
+
+      /* Footer Sidebar (Tombol Keluar) */
+      .sidebar-footer {
+        padding: 20px 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 10px;
+      }
+
+      .logout-link {
+        color: #ffbaba !important;
+        font-weight: 600;
+      }
+
+      .logout-link:hover {
+        background: rgba(255, 77, 77, 0.2) !important;
+        color: #ff4d4d !important;
+      }
+
+      /* Content Area */
+      .main-content {
+        margin-left: 260px;
+        padding: 40px;
+        width: calc(100% - 260px);
+        transition: 0.3s;
+      }
+
+      .header-admin {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      .header-admin h2 span {
+        color: var(--merah-admin);
+      }
+
+      .welcome-card {
+        background: white;
+        padding: 50px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      }
+
+      .welcome-card i {
+        font-size: 4rem;
+        color: var(--emas-admin);
+        margin-bottom: 20px;
+      }
+
+      .welcome-card h1 {
+        margin-bottom: 10px;
+        color: #333;
+      }
+
+      @media (max-width: 992px) {
+        .sidebar {
+          width: 80px;
+        }
+        .sidebar span,
+        .sidebar-header h3 {
+          display: none;
+        }
+        .main-content {
+          margin-left: 80px;
+          width: calc(100% - 80px);
+        }
+        .sidebar-menu li a {
+          justify-content: center;
+          padding: 15px;
+        }
+        .sidebar-menu li a i {
+          margin: 0;
+          font-size: 1.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="admin-body">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h3>Admin <span>Panel</span></h3>
+      </div>
+
+      <div class="sidebar-menu-container">
+        <ul class="sidebar-menu">
+          <li>
+            <a href="admin.html" class="active"
+              ><i class="fas fa-home"></i> <span>Dashboard</span></a
+            >
+          </li>
+          <li>
+            <a href="struktur-admin.html"
+              ><i class="fas fa-sitemap"></i> <span>Struktur</span></a
+            >
+          </li>
+          <li>
+            <a href="anggota-admin.html"
+              ><i class="fas fa-sitemap"></i> <span>Anggota</span></a
+            >
+          </li>
+          <li>
+            <a href="layanan-pinjam-admin.html"
+              ><i class="fas fa-box-open"></i> <span>Inventaris</span></a
+            >
+          </li>
+          <li>
+            <a href="program-kerja-admin.html"
+              ><i class="fas fa-calendar-check"></i>
+              <span>Program Kerja</span></a
+            >
+          </li>
+          <li>
+            <a href="kegiatan-admin.html"
+              ><i class="fas fa-images"></i> <span>Kegiatan</span></a
+            >
+          </li>
+          <li>
+            <a href="umkm-admin.html"
+              ><i class="fas fa-store"></i> <span>UMKM</span></a
+            >
+          </li>
+          <li>
+            <a href="kritik-admin.html"
+              ><i class="fas fa-store"></i> <span>Kritik & Apresiasi</span></a
+            >
+          </li>
+          <li>
+            <a href="../index.html" target="_blank"
+              ><i class="fas fa-external-link-alt"></i>
+              <span>Lihat Website</span></a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <ul class="sidebar-menu">
+          <li>
+            <a href="#" onclick="logout()" class="logout-link">
+              <i class="fas fa-power-off"></i> <span>Keluar</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="header-admin">
+        <h2>Panel Kendali <span>Ngudi Utomo</span></h2>
+      </div>
+
+      <div class="welcome-card">
+        <i class="fas fa-user-shield"></i>
+        <h1>Selamat Datang, Admin!</h1>
+        <p>
+          Silahkan pilih menu di samping kiri untuk mengelola konten website
+          Karang Taruna Ngudi Utomo.
+        </p>
+        <div
+          style="
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+          "
+        >
+          <div
+            style="
+              background: #f8f9fa;
+              padding: 15px 25px;
+              border-radius: 12px;
+              border: 1px solid #eee;
+            "
+          >
+            <h4 style="color: var(--merah-admin)">Status Sistem</h4>
+            <p style="color: green; font-weight: bold">● Online</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola UMKM | Admin Ngudi Utomo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+
+    <script>
+      if (sessionStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "../login.html";
+      }
+    </script>
+
+    <style>
+      .admin-body {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f7f6;
+      }
+      .main-content {
+        margin-left: 260px;
+        padding: 40px;
+        width: 100%;
+        transition: 0.3s;
+      }
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+
+      .btn-save {
+        background: #8b0000;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+        transition: 0.3s;
+      }
+      .btn-save:hover {
+        background: #a00000;
+      }
+
+      .umkm-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .umkm-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        border: 1px solid #eee;
+      }
+      .umkm-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+      .umkm-info {
+        padding: 15px;
+      }
+      .umkm-info h4 {
+        margin-bottom: 5px;
+        color: #333;
+        font-size: 1.1rem;
+      }
+      .umkm-info .price {
+        color: #8b0000;
+        font-weight: bold;
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      .action-btns {
+        display: flex;
+        gap: 10px;
+        border-top: 1px solid #eee;
+        padding: 10px 15px;
+        background: #fafafa;
+      }
+      .btn-del {
+        color: #ff4d4d;
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-weight: 600;
+      }
+      .btn-edit {
+        color: #1976d2;
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-weight: 600;
+      }
+
+      @media (max-width: 992px) {
+        .main-content {
+          margin-left: 0;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body class="admin-body">
+    <div class="main-content">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 30px;
+        "
+      >
+        <h2>Kelola <span>Produk UMKM</span></h2>
+        <a
+          href="admin.html"
+          style="text-decoration: none; color: #8b0000; font-weight: bold"
+          ><i class="fas fa-arrow-left"></i> Kembali</a
+        >
+      </div>
+
+      <div class="card">
+        <h3 id="form-title">Tambah Produk Baru</h3>
+        <form id="umkmForm" style="margin-top: 20px">
+          <input type="hidden" id="edit-id" />
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+              gap: 20px;
+            "
+          >
+            <div class="form-group">
+              <label>Nama Produk / Usaha</label>
+              <input
+                type="text"
+                id="name"
+                placeholder="Contoh: Keripik Singkong Renyah"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Harga (Rp)</label>
+              <input
+                type="text"
+                id="price"
+                placeholder="Contoh: 15.000"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Nomor WhatsApp (Tanpa 0/62)</label>
+              <input
+                type="number"
+                id="whatsapp"
+                placeholder="Contoh: 8123456789"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Foto Produk</label>
+            <input type="file" id="photo" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label>Deskripsi Singkat</label>
+            <textarea
+              id="desc"
+              rows="2"
+              placeholder="Jelaskan produk atau lokasi jualan..."
+            ></textarea>
+          </div>
+          <button type="submit" class="btn-save" id="btn-submit">
+            Simpan Produk
+          </button>
+        </form>
+      </div>
+
+      <h3>Daftar UMKM Terdaftar</h3>
+      <div id="umkm-list" class="umkm-grid"></div>
+    </div>
+
+    <script>
+      let umkmData = JSON.parse(localStorage.getItem("umkmList")) || [];
+
+      // Fungsi Kompres Gambar Otomatis
+      async function compressImage(file) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const MAX_WIDTH = 500;
+              const scaleSize = MAX_WIDTH / img.width;
+              canvas.width = MAX_WIDTH;
+              canvas.height = img.height * scaleSize;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.7));
+            };
+          };
+        });
+      }
+
+      function renderUMKM() {
+        const list = document.getElementById("umkm-list");
+        list.innerHTML = "";
+
+        if (umkmData.length === 0) {
+          list.innerHTML =
+            '<p style="grid-column: 1/-1; text-align: center; color: #888; padding: 40px;">Belum ada data produk UMKM.</p>';
+          return;
+        }
+
+        umkmData.forEach((item) => {
+          list.innerHTML += `
+                    <div class="umkm-card">
+                        <img src="${item.photo || "https://via.placeholder.com/300x200"}" alt="Produk">
+                        <div class="umkm-info">
+                            <h4>${item.name}</h4>
+                            <span class="price">Rp ${item.price}</span>
+                            <p style="font-size: 0.85rem; color: #666;">${item.desc}</p>
+                            <small style="color: #25d366;"><i class="fab fa-whatsapp"></i> +62${item.whatsapp}</small>
+                        </div>
+                        <div class="action-btns">
+                            <button onclick="editUMKM(${item.id})" class="btn-edit"><i class="fas fa-edit"></i> Edit</button>
+                            <button onclick="deleteUMKM(${item.id})" class="btn-del"><i class="fas fa-trash"></i> Hapus</button>
+                        </div>
+                    </div>
+                `;
+        });
+        localStorage.setItem("umkmList", JSON.stringify(umkmData));
+      }
+
+      document.getElementById("umkmForm").onsubmit = async function (e) {
+        e.preventDefault();
+        const id = document.getElementById("edit-id").value;
+        const name = document.getElementById("name").value;
+        const price = document.getElementById("price").value;
+        const whatsapp = document.getElementById("whatsapp").value;
+        const desc = document.getElementById("desc").value;
+        const photoFile = document.getElementById("photo").files[0];
+
+        let photoBase64 = "";
+        if (photoFile) {
+          photoBase64 = await compressImage(photoFile);
+        } else if (id) {
+          const existing = umkmData.find((u) => u.id == id);
+          photoBase64 = existing ? existing.photo : "";
+        }
+
+        if (id) {
+          umkmData = umkmData.map((u) =>
+            u.id == id
+              ? {
+                  id: Number(id),
+                  name,
+                  price,
+                  whatsapp,
+                  desc,
+                  photo: photoBase64,
+                }
+              : u,
+          );
+        } else {
+          umkmData.push({
+            id: Date.now(),
+            name,
+            price,
+            whatsapp,
+            desc,
+            photo: photoBase64,
+          });
+        }
+
+        this.reset();
+        document.getElementById("edit-id").value = "";
+        document.getElementById("form-title").innerText = "Tambah Produk Baru";
+        renderUMKM();
+        alert("Data UMKM berhasil disimpan!");
+      };
+
+      window.editUMKM = function (id) {
+        const u = umkmData.find((item) => item.id === id);
+        document.getElementById("edit-id").value = u.id;
+        document.getElementById("name").value = u.name;
+        document.getElementById("price").value = u.price;
+        document.getElementById("whatsapp").value = u.whatsapp;
+        document.getElementById("desc").value = u.desc;
+        document.getElementById("form-title").innerText = "Edit Produk UMKM";
+        window.scrollTo(0, 0);
+      };
+
+      window.deleteUMKM = function (id) {
+        if (confirm("Hapus produk ini dari daftar?")) {
+          umkmData = umkmData.filter((u) => u.id !== id);
+          renderUMKM();
+        }
+      };
+
+      renderUMKM();
+    </script>
+  </body>
+</html>

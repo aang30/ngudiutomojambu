@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola Inventaris | Admin Ngudi Utomo</title>
+    <link rel="stylesheet" href="../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+
+    <script>
+      if (sessionStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "../login.html";
+      }
+    </script>
+
+    <style>
+      .admin-body {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f7f6;
+        color: #333;
+      }
+      .main-content {
+        margin-left: 260px;
+        padding: 40px;
+        width: 100%;
+        transition: 0.3s;
+      }
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+      }
+
+      /* Form Styling */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+
+      .btn-save {
+        background: #8b0000;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      /* Table Styling - Memastikan Ikon & Tombol Muncul */
+      .table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+      }
+      th,
+      td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+      }
+
+      /* Badge Status */
+      .badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        display: inline-block;
+      }
+      .tersedia {
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+      .dipinjam {
+        background: #ffebee;
+        color: #c62828;
+      }
+
+      /* Tombol Aksi */
+      .btn-action {
+        padding: 8px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-right: 5px;
+        transition: 0.2s;
+      }
+      .btn-edit {
+        background: #e3f2fd;
+        color: #1976d2;
+      }
+      .btn-delete {
+        background: #ffebee;
+        color: #c62828;
+      }
+      .btn-action:hover {
+        opacity: 0.8;
+      }
+
+      @media (max-width: 992px) {
+        .main-content {
+          margin-left: 0;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body class="admin-body">
+    <div class="main-content">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 30px;
+        "
+      >
+        <h2>Kelola <span>Inventaris & Pinjam</span></h2>
+        <a
+          href="admin.html"
+          style="text-decoration: none; color: #8b0000; font-weight: bold"
+          ><i class="fas fa-arrow-left"></i> Kembali</a
+        >
+      </div>
+
+      <div class="card">
+        <h3 id="form-title">Tambah Barang Inventaris</h3>
+        <form id="invForm" style="margin-top: 20px">
+          <input type="hidden" id="edit-id" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nama Barang</label>
+              <input type="text" id="itemName" required />
+            </div>
+            <div class="form-group">
+              <label>Pilih Ikon</label>
+              <select id="itemIcon">
+                <option value="fa-chair">Kursi</option>
+                <option value="fa-campground">Tenda</option>
+                <option value="fa-bullhorn">Sound System</option>
+                <option value="fa-table">Meja</option>
+                <option value="fa-lightbulb">Lampu/Listrik</option>
+                <option value="fa-box">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="itemStatus">
+                <option value="Tersedia">Tersedia</option>
+                <option value="Dipinjam">Dipinjam / Habis</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>WA Admin (Contoh: 62812...)</label>
+              <input type="text" id="adminWA" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Deskripsi Singkat</label>
+            <textarea id="itemDesc" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn-save" id="btn-submit">
+            Simpan Barang
+          </button>
+        </form>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 80px">Ikon</th>
+              <th>Nama Barang</th>
+              <th>Status</th>
+              <th style="width: 150px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="inv-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      let inventory = JSON.parse(localStorage.getItem("inventoryData")) || [];
+
+      function renderTable() {
+        const list = document.getElementById("inv-list");
+        list.innerHTML = "";
+
+        inventory.forEach((item) => {
+          list.innerHTML += `
+                    <tr>
+                        <td>
+                            <div style="background: #f8f9fa; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                                <i class="fas ${item.icon}" style="font-size: 20px; color: #8b0000;"></i>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: bold;">${item.name}</div>
+                            <div style="font-size: 12px; color: #777;">${item.desc || "-"}</div>
+                        </td>
+                        <td><span class="badge ${item.status === "Tersedia" ? "tersedia" : "dipinjam"}">${item.status}</span></td>
+                        <td>
+                            <button onclick="editItem(${item.id})" class="btn-action btn-edit" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteItem(${item.id})" class="btn-action btn-delete" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+        });
+        localStorage.setItem("inventoryData", JSON.stringify(inventory));
+      }
+
+      document.getElementById("invForm").onsubmit = function (e) {
+        e.preventDefault();
+        const id = document.getElementById("edit-id").value;
+        const name = document.getElementById("itemName").value;
+        const icon = document.getElementById("itemIcon").value;
+        const status = document.getElementById("itemStatus").value;
+        const wa = document.getElementById("adminWA").value;
+        const desc = document.getElementById("itemDesc").value;
+
+        if (id) {
+          inventory = inventory.map((i) =>
+            i.id == id ? { id: Number(id), name, icon, status, wa, desc } : i,
+          );
+        } else {
+          inventory.push({ id: Date.now(), name, icon, status, wa, desc });
+        }
+
+        this.reset();
+        document.getElementById("edit-id").value = "";
+        document.getElementById("form-title").innerText =
+          "Tambah Barang Inventaris";
+        document.getElementById("btn-submit").innerText = "Simpan Barang";
+        renderTable();
+        alert("Data berhasil diperbarui!");
+      };
+
+      window.editItem = function (id) {
+        const i = inventory.find((item) => item.id === id);
+        document.getElementById("edit-id").value = i.id;
+        document.getElementById("itemName").value = i.name;
+        document.getElementById("itemIcon").value = i.icon;
+        document.getElementById("itemStatus").value = i.status;
+        document.getElementById("adminWA").value = i.wa;
+        document.getElementById("itemDesc").value = i.desc;
+
+        document.getElementById("form-title").innerText = "Edit Barang";
+        document.getElementById("btn-submit").innerText = "Update Barang";
+        window.scrollTo(0, 0);
+      };
+
+      window.deleteItem = function (id) {
+        if (confirm("Hapus barang ini?")) {
+          inventory = inventory.filter((i) => i.id !== id);
+          renderTable();
+        }
+      };
+
+      renderTable();
+    </script>
+  </body>
+</html>
