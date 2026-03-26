@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Galeri Kegiatan | Ngudi Utomo</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+    <style>
+      .page-content {
+        padding: 120px 8% 80px;
+        background: #ffffff;
+        min-height: 100vh;
+      }
+
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+        margin-top: 40px;
+      }
+
+      .gallery-card {
+        position: relative;
+        border-radius: 15px;
+        overflow: hidden;
+        height: 250px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        transition: 0.3s;
+      }
+
+      .gallery-card:hover {
+        transform: translateY(-10px);
+      }
+
+      .gallery-img {
+        width: 100%;
+        height: 100%;
+        background: #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .gallery-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .gallery-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 20px;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        color: white;
+        transform: translateY(100%);
+        transition: 0.4s;
+        z-index: 5;
+      }
+
+      .gallery-card:hover .gallery-overlay {
+        transform: translateY(0);
+      }
+
+      .date-tag {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #8b0000;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        z-index: 10;
+      }
+
+      .empty-state {
+        text-align: center;
+        grid-column: 1 / -1;
+        padding: 100px 0;
+        color: #888;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar scrolled">
+      <div class="logo">NGUDI <span>UTOMO</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="organisasi.html">Struktur</a></li>
+        <li><a href="anggota.html">Anggota</a></li>
+        <li><a href="inventaris.html">Layanan Pinjam</a></li>
+        <li><a href="program-kerja.html">Program Kerja</a></li>
+        <li><a href="kegiatan.html" class="active-link">Kegiatan</a></li>
+        <li><a href="umkm.html">UMKM</a></li>
+        <li>
+          <a href="kontak.html" class="btn-contact">Hubungi Kami</a>
+        </li>
+      </ul>
+      <div class="menu-toggle" id="mobile-menu">
+        <i class="fas fa-bars"></i>
+      </div>
+    </nav>
+
+    <section class="page-content">
+      <div class="section-title">
+        <h2>Galeri <span>Kegiatan</span></h2>
+        <p>Dokumentasi aksi nyata Karang Taruna Ngudi Utomo</p>
+      </div>
+
+      <div id="display-kegiatan" class="gallery-grid"></div>
+    </section>
+
+    <script>
+      function loadKegiatan() {
+        const container = document.getElementById("display-kegiatan");
+        // Mengambil data dari localStorage yang diisi di kegiatan-admin.html
+        const data = JSON.parse(localStorage.getItem("kegiatanList")) || [];
+
+        if (data.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-camera" style="font-size: 3rem; margin-bottom: 20px;"></i>
+              <p>Belum ada dokumentasi kegiatan yang diunggah oleh Admin.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = "";
+        data.forEach((item) => {
+          container.innerHTML += `
+            <div class="gallery-card">
+              <div class="date-tag">${item.date}</div>
+              <div class="gallery-img">
+                ${
+                  item.photo
+                    ? `<img src="${item.photo}" alt="${item.title}">`
+                    : `<i class="fas fa-image" style="font-size:3rem; color:#ccc;"></i>`
+                }
+              </div>
+              <div class="gallery-overlay">
+                <h3>${item.title}</h3>
+                <p>${item.desc || ""}</p>
+              </div>
+            </div>`;
+        });
+      }
+
+      // Navbar Mobile Toggle
+      const mobileMenu = document.getElementById("mobile-menu");
+      const navLinks = document.getElementById("navLinks");
+      if (mobileMenu) {
+        mobileMenu.addEventListener("click", () => {
+          navLinks.classList.toggle("active");
+        });
+      }
+
+      window.onload = loadKegiatan;
+    </script>
+  </body>
+</html>

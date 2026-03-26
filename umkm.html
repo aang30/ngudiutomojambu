@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UMKM Warga | Ngudi Utomo</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+    <style>
+      .page-content {
+        padding: 120px 8% 80px;
+        background: #f9f9f9;
+        min-height: 100vh;
+      }
+
+      .umkm-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px;
+        margin-top: 40px;
+      }
+
+      .umkm-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        transition: 0.3s;
+        border: 1px solid #eee;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .umkm-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      }
+
+      .umkm-img {
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+        background: #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .umkm-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .umkm-img i {
+        font-size: 3rem;
+        color: #ccc;
+      }
+
+      .umkm-info {
+        padding: 20px;
+        flex-grow: 1;
+      }
+
+      .umkm-info h3 {
+        font-size: 1.2rem;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .price-tag {
+        color: #8b0000;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 12px;
+      }
+
+      .umkm-info p {
+        font-size: 0.9rem;
+        color: #666;
+        line-height: 1.5;
+        margin-bottom: 20px;
+      }
+
+      .btn-wa {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: #25d366;
+        color: white;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+
+      .btn-wa:hover {
+        background: #128c7e;
+      }
+
+      .empty-state {
+        text-align: center;
+        grid-column: 1 / -1;
+        padding: 80px 0;
+        color: #999;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar scrolled">
+      <div class="logo">NGUDI <span>UTOMO</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="organisasi.html">Struktur</a></li>
+        <li><a href="anggota.html">Anggota</a></li>
+        <li><a href="inventaris.html">Layanan Pinjam</a></li>
+        <li><a href="program-kerja.html">Program Kerja</a></li>
+        <li><a href="kegiatan.html">Kegiatan</a></li>
+        <li><a href="umkm.html" class="active-link">UMKM</a></li>
+        <li>
+          <a href="index.html#kontak" class="btn-contact">Hubungi Kami</a>
+        </li>
+      </ul>
+      <div class="menu-toggle" id="mobile-menu">
+        <i class="fas fa-bars"></i>
+      </div>
+    </nav>
+
+    <section class="page-content">
+      <div class="section-title">
+        <h2>UMKM <span>Warga</span></h2>
+        <p>Dukung usaha lokal karang taruna dan warga Ngudi Utomo</p>
+      </div>
+
+      <div id="display-umkm" class="umkm-grid"></div>
+    </section>
+
+    <script>
+      function loadUMKM() {
+        const container = document.getElementById("display-umkm");
+        const data = JSON.parse(localStorage.getItem("umkmList")) || [];
+
+        if (data.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-store-slash" style="font-size: 3rem; margin-bottom: 20px;"></i>
+              <p>Belum ada produk UMKM yang terdaftar.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = "";
+        data.forEach((item) => {
+          container.innerHTML += `
+            <div class="umkm-card">
+              <div class="umkm-img">
+                ${
+                  item.photo
+                    ? `<img src="${item.photo}" alt="${item.name}">`
+                    : `<i class="fas fa-image"></i>`
+                }
+              </div>
+              <div class="umkm-info">
+                <h3>${item.name}</h3>
+                <span class="price-tag">Rp ${item.price}</span>
+                <p>${item.desc || "Produk unggulan warga Ngudi Utomo."}</p>
+                <a href="https://wa.me/62${item.whatsapp}" target="_blank" class="btn-wa">
+                  <i class="fab fa-whatsapp"></i> Pesan Sekarang
+                </a>
+              </div>
+            </div>`;
+        });
+      }
+
+      // Mobile Menu Toggle
+      const mobileMenu = document.getElementById("mobile-menu");
+      const navLinks = document.getElementById("navLinks");
+      if (mobileMenu) {
+        mobileMenu.addEventListener("click", () => {
+          navLinks.classList.toggle("active");
+        });
+      }
+
+      window.onload = loadUMKM;
+    </script>
+  </body>
+</html>

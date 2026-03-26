@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Karang Taruna Ngudi Utomo | Dk. Jambu</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+    <style>
+      /* Tambahan style khusus untuk meningkatkan tampilan Hero agar lebih keren */
+      .hero {
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Efek Overlay agar teks lebih menonjol */
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle,
+          rgba(0, 0, 0, 0.2) 0%,
+          rgba(0, 0, 0, 0.6) 100%
+        );
+        z-index: 1;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 800px;
+      }
+
+      /* Perbaikan Tombol Dokumentasi agar terlihat sangat jelas */
+      .btn-secondary {
+        border: 2px solid var(--putih);
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        color: var(--putih);
+        padding: 14px 40px;
+        transition: all 0.4s ease;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-secondary:hover {
+        background: var(--putih);
+        color: var(--merah-dark);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        transform: translateY(-3px);
+      }
+
+      /* Animasi masuk untuk elemen hero */
+      .hero-content h1,
+      .hero-content p,
+      .hero-btns {
+        animation: fadeInUp 1s ease forwards;
+        opacity: 0;
+      }
+
+      .hero-content h1 {
+        animation-delay: 0.3s;
+      }
+      .hero-content p {
+        animation-delay: 0.5s;
+        font-size: 1.1rem;
+        letter-spacing: 0.5px;
+      }
+      .hero-btns {
+        animation-delay: 0.7s;
+        margin-top: 30px;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Logo Glow Effect */
+      .logo-container {
+        border: 4px solid rgba(255, 215, 0, 0.3);
+        transition: 0.5s;
+      }
+      .logo-container:hover {
+        border-color: var(--kuning);
+        box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+        transform: scale(1.05);
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo">NGUDI <span>UTOMO</span></div>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active-link">Beranda</a></li>
+        <li><a href="organisasi.html">Struktur</a></li>
+        <li><a href="anggota.html">Anggota</a></li>
+        <li><a href="inventaris.html">Layanan Pinjam</a></li>
+        <li><a href="program-kerja.html">Program Kerja</a></li>
+        <li><a href="kegiatan.html">Kegiatan</a></li>
+        <li><a href="umkm.html">UMKM</a></li>
+        <li><a href="kontak.html" class="btn-contact">Hubungi Kami</a></li>
+      </ul>
+
+      <div class="menu-toggle" id="mobile-menu">
+        <i class="fas fa-bars"></i>
+      </div>
+    </nav>
+
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <div class="logo-container">
+          <img src="img/logo.jpg" alt="Logo Ngudi Utomo" class="hero-logo" />
+        </div>
+        <h1>
+          Muda, Kreatif, <br /><span class="text-gradient">Bermanfaat</span>
+        </h1>
+        <p>
+          Wadah aspirasi dan kreativitas pemuda Dukuh Jambu RW 01, Dalangan,
+          <br />
+          Tawangsari, Sukoharjo. Bersatu dalam harmoni, bergerak untuk kemajuan.
+        </p>
+        <div class="hero-btns">
+          <a href="kegiatan.html" class="btn-secondary">
+            <i class="fas fa-camera-retro"></i> Dokumentasi Kegiatan
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <script src="script.js"></script>
+    <footer style="text-align: center; padding: 30px; margin-top: 50px">
+      <p style="color: #666; font-size: 0.9rem">
+        &copy; 2026 Karang Taruna Ngudi Utomo
+      </p>
+
+      <a
+        href="login.html"
+        style="
+          color: #ffffff;
+          text-decoration: none;
+          font-size: 11px;
+          cursor: default;
+          display: inline-block;
+          margin-top: 10px;
+        "
+      >
+        Staff Admin
+      </a>
+    </footer>
+  </body>
+</html>

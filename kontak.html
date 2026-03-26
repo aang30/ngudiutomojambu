@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hubungi Kami | Ngudi Utomo</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+      body {
+        background-color: #fdfdfd;
+        padding-top: 90px;
+      }
+      .navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 75px;
+        background: #ffffff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        z-index: 10000;
+        display: flex;
+        justify-content: center;
+      }
+      .navbar-container {
+        width: 84%;
+        max-width: 1200px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .logo {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #333;
+        text-decoration: none;
+      }
+      .logo span {
+        color: #8b0000;
+      }
+      .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 20px;
+      }
+      .nav-links li a {
+        text-decoration: none;
+        color: #555;
+        font-size: 0.9rem;
+      }
+      .btn-contact {
+        background: #8b0000 !important;
+        color: #fff !important;
+        padding: 9px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .page-content {
+        padding: 40px 0;
+        width: 84%;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .section-title {
+        text-align: center;
+        margin-bottom: 50px;
+      }
+      .section-title h2 span {
+        color: #8b0000;
+      }
+      .form-section {
+        background: #fff;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        border: 1px solid #eee;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        outline: none;
+      }
+      .form-group textarea {
+        height: 120px;
+        resize: none;
+      }
+      .btn-send {
+        background: #8b0000;
+        color: #fff;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: 0.3s;
+      }
+      .btn-send:hover {
+        background: #a00000;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="navbar-container">
+        <a href="index.html" class="logo">NGUDI <span>UTOMO</span></a>
+        <ul class="nav-links">
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="kontak.html" class="btn-contact">Hubungi Kami</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <section class="page-content">
+      <div class="section-title">
+        <h2>Hubungi <span>Kami</span></h2>
+        <p>Berikan kritik dan saran Anda untuk kami.</p>
+      </div>
+
+      <div class="form-section">
+        <form id="kritikForm">
+          <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" id="nama" required placeholder="Nama Anda" />
+          </div>
+          <div class="form-group">
+            <label>Kontak (WA/Email)</label>
+            <input
+              type="text"
+              id="kontak"
+              required
+              placeholder="Nomor WA atau Email"
+            />
+          </div>
+          <div class="form-group">
+            <label>Isi Kritik / Saran</label>
+            <textarea
+              id="pesan"
+              required
+              placeholder="Tulis saran di sini..."
+            ></textarea>
+          </div>
+          <button type="submit" class="btn-send">Kirim Sekarang</button>
+        </form>
+      </div>
+    </section>
+
+    <script>
+      document
+        .getElementById("kritikForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const dataBaru = {
+            nama: document.getElementById("nama").value,
+            kontak: document.getElementById("kontak").value,
+            pesan: document.getElementById("pesan").value,
+            tanggal: new Date().toLocaleString("id-ID"),
+          };
+
+          let listKritik = JSON.parse(localStorage.getItem("kritikList")) || [];
+          listKritik.push(dataBaru);
+          localStorage.setItem("kritikList", JSON.stringify(listKritik));
+
+          alert("Kritik berhasil dikirim!");
+          this.reset();
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Layanan Pinjam Inventaris | Ngudi Utomo</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+    <style>
+      /* Style Tambahan untuk Redesign Inventaris */
+      .page-content {
+        padding: 120px 8% 80px;
+        background: #fdfdfd;
+      }
+
+      .inventory-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 30px;
+        margin-top: 50px;
+      }
+
+      .inv-card {
+        background: var(--putih);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        transition: all 0.4s ease;
+        border: 1px solid #eee;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .inv-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(139, 0, 0, 0.1);
+        border-color: var(--merah-elegan);
+      }
+
+      .inv-img {
+        height: 200px;
+        background: linear-gradient(135deg, #f8f8f8 0%, #eee 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4.5rem;
+        color: var(--merah-elegan);
+        position: relative;
+      }
+
+      .inv-img::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--emas-tua);
+      }
+
+      .inv-info {
+        padding: 30px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .inv-info h3 {
+        font-size: 1.4rem;
+        color: #222;
+        margin-bottom: 12px;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        width: fit-content;
+      }
+
+      .status.tersedia {
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+
+      .inv-info p {
+        color: #666;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 25px;
+      }
+
+      .btn-borrow {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: var(--merah-elegan);
+        color: var(--putih);
+        padding: 12px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+
+      .btn-borrow:hover {
+        background: #660000;
+        box-shadow: 0 5px 15px rgba(139, 0, 0, 0.3);
+      }
+
+      .section-title p {
+        max-width: 600px;
+        margin: 10px auto;
+        color: #777;
+      }
+
+      @media (max-width: 768px) {
+        .page-content {
+          padding: 100px 5% 50px;
+        }
+        .inventory-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar scrolled">
+      <div class="logo">NGUDI <span>UTOMO</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="organisasi.html">Struktur</a></li>
+        <li><a href="anggota.html">Anggota</a></li>
+        <li>
+          <a href="inventaris.html" class="active-link">Layanan Pinjam</a>
+        </li>
+        <li><a href="program-kerja.html">Program Kerja</a></li>
+        <li><a href="kegiatan.html">Kegiatan</a></li>
+        <li><a href="umkm.html">UMKM</a></li>
+        <li>
+          <a href="kontak.html" class="btn-contact">Hubungi Kami</a>
+        </li>
+      </ul>
+      <div class="menu-toggle" id="mobile-menu">
+        <i class="fas fa-bars"></i>
+      </div>
+    </nav>
+
+    <section class="page-content">
+      <div class="section-title">
+        <h2>Layanan <span>Pinjam Barang</span></h2>
+        <p>
+          Fasilitas inventaris Karang Taruna yang dapat dipinjam oleh warga
+          Dukuh Jambu untuk keperluan acara.
+        </p>
+      </div>
+
+      <section class="page-content">
+  <div class="section-title">
+  </div>
+
+  <div id="display-inventaris" class="inventory-grid">
+    </div>
+</section>
+
+<script>
+  function loadInventaris() {
+    const container = document.getElementById('display-inventaris');
+    const data = JSON.parse(localStorage.getItem('inventoryData')) || [];
+
+    if (data.length === 0) {
+      container.innerHTML = "<p style='text-align:center; width:100%;'>Belum ada inventaris yang terdaftar.</p>";
+      return;
+    }
+
+    container.innerHTML = '';
+    data.forEach(item => {
+      const statusClass = item.status === 'Tersedia' ? 'tersedia' : 'habis';
+      container.innerHTML += `
+        <div class="inv-card">
+          <div class="inv-img"><i class="fas ${item.icon}"></i></div>
+          <div class="inv-info">
+            <span class="status ${statusClass}">${item.status}</span>
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+            <a href="https://wa.me/${item.wa}?text=Halo%20Admin%2C%20saya%20ingin%20meminjam%20${item.name}" 
+               class="btn-borrow">
+               <i class="fab fa-whatsapp"></i> Pinjam via WA
+            </a>
+          </div>
+        </div>
+      `;
+    });
+  }
+  window.onload = loadInventaris;
+</script>
+  </body>
+</html>

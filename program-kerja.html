@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Program Kerja | Ngudi Utomo</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/all.min.css"
+    />
+    <style>
+      /* Style Khusus Halaman Proker */
+      .page-content {
+        padding: 120px 8% 80px;
+        background: #fdfdfd;
+      }
+
+      .proker-section {
+        margin-bottom: 60px;
+      }
+
+      .category-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+      }
+
+      .category-title i {
+        color: var(--merah-elegan);
+        font-size: 1.5rem;
+      }
+
+      .category-title h3 {
+        font-size: 1.6rem;
+        color: #222;
+      }
+
+      .proker-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 25px;
+      }
+
+      .proker-card {
+        background: var(--putih);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        border-left: 5px solid var(--emas-tua);
+        transition: 0.3s ease;
+      }
+
+      .proker-card:hover {
+        transform: scale(1.03);
+        box-shadow: 0 12px 35px rgba(139, 0, 0, 0.1);
+      }
+
+      .proker-card h4 {
+        color: var(--merah-elegan);
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+      }
+
+      .proker-card p {
+        font-size: 0.95rem;
+        color: #666;
+        line-height: 1.6;
+      }
+
+      .time-badge {
+        display: inline-block;
+        margin-top: 15px;
+        font-size: 0.8rem;
+        background: #f0f0f0;
+        padding: 4px 12px;
+        border-radius: 5px;
+        color: #444;
+        font-weight: 500;
+      }
+
+      @media (max-width: 768px) {
+        .page-content {
+          padding: 100px 5% 50px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar scrolled">
+      <div class="logo">NGUDI <span>UTOMO</span></div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="organisasi.html">Struktur</a></li>
+        <li><a href="anggota.html">Anggota</a></li>
+        <li><a href="inventaris.html">Layanan Pinjam</a></li>
+        <li>
+          <a href="program-kerja.html">Program Kerja</a>
+        </li>
+        <li><a href="kegiatan.html">Kegiatan</a></li>
+        <li><a href="umkm.html">UMKM</a></li>
+        <li>
+          <a href="kontak.html" class="btn-contact">Hubungi Kami</a>
+        </li>
+      </ul>
+      <div class="menu-toggle" id="mobile-menu">
+        <i class="fas fa-bars"></i>
+      </div>
+    </nav>
+
+    <section class="page-content">
+      <div class="section-title">
+        <h2>Program <span>Kerja</span></h2>
+        <p>
+          Rencana aksi nyata Karang Taruna Ngudi Utomo untuk kemajuan lingkungan
+        </p>
+      </div>
+
+      <div class="proker-section">
+        <div class="category-title">
+          <i class="fas fa-calendar-alt"></i>
+          <h3>Rutin & Bulanan</h3>
+        </div>
+        <div id="proker-rutin" class="proker-grid"></div>
+      </div>
+
+      <div class="proker-section">
+        <div class="category-title">
+          <i class="fas fa-bullseye"></i>
+          <h3>Jangka Pendek & Tahunan</h3>
+        </div>
+        <div id="proker-tahunan" class="proker-grid"></div>
+      </div>
+    </section>
+
+    <script>
+      function loadProker() {
+        const prokerList = JSON.parse(localStorage.getItem("prokerList")) || [];
+        const rutinContainer = document.getElementById("proker-rutin");
+        const tahunanContainer = document.getElementById("proker-tahunan");
+
+        // Kosongkan container
+        rutinContainer.innerHTML = "";
+        tahunanContainer.innerHTML = "";
+
+        prokerList.forEach((p) => {
+          const card = `
+        <div class="proker-card">
+          <h4>${p.title}</h4>
+          <p>${p.desc}</p>
+          <span class="time-badge"><i class="fas fa-clock"></i> ${p.time}</span>
+        </div>
+      `;
+
+          if (p.category === "rutin") {
+            rutinContainer.innerHTML += card;
+          } else {
+            tahunanContainer.innerHTML += card;
+          }
+        });
+
+        // Pesan jika kosong
+        if (rutinContainer.innerHTML === "")
+          rutinContainer.innerHTML = "<p>Belum ada program rutin.</p>";
+        if (tahunanContainer.innerHTML === "")
+          tahunanContainer.innerHTML = "<p>Belum ada program tahunan.</p>";
+      }
+
+      window.onload = loadProker;
+    </script>
+  </body>
+</html>
